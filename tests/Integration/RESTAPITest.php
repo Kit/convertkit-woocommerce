@@ -285,14 +285,52 @@ class RESTAPITest extends WPRestApiTestCase
 	}
 
 	/**
+	 * Test that the /wp-json/kit/v1/woocommerce/resources/refresh REST API route returns a 403 when the user is a Contributor.
+	 *
+	 * @since   2.2.6
+	 */
+	public function testRefreshResourcesWhenContributor()
+	{
+		// Create and become contributor.
+		$contributor_id = static::factory()->user->create( [ 'role' => 'contributor' ] );
+		wp_set_current_user( $contributor_id );
+
+		// Make request.
+		$request  = new \WP_REST_Request( 'POST', '/kit/v1/woocommerce/resources/refresh' );
+		$response = rest_get_server()->dispatch( $request );
+
+		// Assert response is unsuccessful.
+		$this->assertSame( 403, $response->get_status() );
+	}
+
+	/**
+	 * Test that the /wp-json/kit/v1/woocommerce/resources/refresh REST API route returns a 403 when the user is an Editor,
+	 * as Editors cannot edit WooCommerce Products or Coupons.
+	 *
+	 * @since   2.2.6
+	 */
+	public function testRefreshResourcesWhenEditor()
+	{
+		// Create and become editor.
+		$this->actAsEditor();
+
+		// Make request.
+		$request  = new \WP_REST_Request( 'POST', '/kit/v1/woocommerce/resources/refresh' );
+		$response = rest_get_server()->dispatch( $request );
+
+		// Assert response is unsuccessful.
+		$this->assertSame( 403, $response->get_status() );
+	}
+
+	/**
 	 * Test that the /wp-json/kit/v1/woocommerce/resources/refresh REST API route refreshes and returns resources when the user is authorized.
 	 *
 	 * @since   2.0.6
 	 */
 	public function testRefreshResources()
 	{
-		// Create and become editor.
-		$this->actAsEditor();
+		// Create and become shop manager.
+		$this->actAsShopManager();
 
 		// Send request.
 		$request  = new \WP_REST_Request( 'POST', '/kit/v1/woocommerce/resources/refresh' );
