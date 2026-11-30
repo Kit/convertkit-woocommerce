@@ -65,6 +65,11 @@ function ckwc_abandoned_cart() {
 			continue;
 		}
 
+		// If the cart is empty, continue.
+		if ( empty( $session_data['cart'] ) || empty( maybe_unserialize( $session_data['cart'] ) ) ) {
+			continue;
+		}
+
 		$email     = $session_data['ckwc_abandoned_cart_email'];
 		$timestamp = intval( $session_data['ckwc_abandoned_cart_timestamp'] );
 
