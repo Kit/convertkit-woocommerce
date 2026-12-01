@@ -117,7 +117,15 @@ class AbandonedCartTest extends WPTestCase
 	 */
 	public function testAbandonedCartActionSkipsEmptyCarts()
 	{
-		$this->insertSession( 'with-cart@example.com', [ 'item' => [ 'product_id' => $this->createProduct(), 'quantity' => 1 ] ] );
+		$this->insertSession(
+			'with-cart@example.com',
+			[
+				'item' => [
+					'product_id' => $this->createProduct(),
+					'quantity'   => 1,
+				],
+			]
+		);
 		$this->insertSession( 'empty-cart@example.com', [] );
 
 		ckwc_abandoned_cart();
@@ -190,11 +198,12 @@ class AbandonedCartTest extends WPTestCase
 			}
 		);
 
-		$_POST    = [
+		$request  = [
 			'nonce' => wp_create_nonce( 'ckwc_abandoned_cart' ),
 			'email' => $email,
 		];
-		$_REQUEST = $_POST;
+		$_POST    = $request;
+		$_REQUEST = $request;
 
 		ob_start();
 		try {
