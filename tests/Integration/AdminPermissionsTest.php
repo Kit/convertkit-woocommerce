@@ -217,7 +217,7 @@ class AdminPermissionsTest extends WPTestCase
 		wp_set_current_user( $user_id );
 		set_current_screen( 'edit-product' );
 
-		$_REQUEST = [
+		$request  = [
 			'action'            => 'edit',
 			'bulk_edit'         => 'Update',
 			'ckwc_nonce'        => wp_create_nonce( 'ckwc' ),
@@ -225,7 +225,8 @@ class AdminPermissionsTest extends WPTestCase
 			'post_type'         => $post_type,
 			'post'              => $post_ids,
 		];
-		$_GET     = $_REQUEST;
+		$_REQUEST = $request;
+		$_GET     = $request;
 
 		$admin = new \CKWC_Admin_Bulk_Edit();
 		$admin->bulk_edit_save();
