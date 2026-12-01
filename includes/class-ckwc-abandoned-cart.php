@@ -107,7 +107,7 @@ class CKWC_Abandoned_Cart {
 		check_ajax_referer( 'ckwc_abandoned_cart', 'nonce' );
 
 		// Bail if the cart is empty, as there's no cart to abandon.
-		if ( ! WC()->cart || WC()->cart->is_empty() ) {
+		if ( ! WC()->cart || WC()->cart->is_empty() ) { // @phpstan-ignore-line
 			wp_send_json_error( __( 'Cart is empty.', 'woocommerce-convertkit' ) );
 		}
 
