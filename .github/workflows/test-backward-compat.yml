@@ -66,7 +66,7 @@ jobs:
       DB_PASS: root
       DB_HOST: localhost
       INSTALL_PLUGINS: "custom-order-numbers-for-woocommerce" # Don't include this repository's Plugin here.
-      INSTALL_PLUGINS_URLS: "https://downloads.wordpress.org/plugin/woocommerce.8.4.0.zip https://downloads.wordpress.org/plugin/woocommerce-gateway-stripe.8.4.0.zip" # URLs to specific third party Plugins
+      INSTALL_PLUGINS_URLS: "https://kittestplugin.wpenginepowered.com/wp-content/uploads/2024/11/disable-doing-it-wrong-notices.zip https://downloads.wordpress.org/plugin/woocommerce.8.4.0.zip https://downloads.wordpress.org/plugin/woocommerce-gateway-stripe.8.4.0.zip" # URLs to specific third party Plugins
       STRIPE_TEST_PUBLISHABLE_KEY: ${{ secrets.STRIPE_TEST_PUBLISHABLE_KEY }} # Stripe Test API Publishable Key, stored in the repository's Settings > Secrets
       STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }} # Stripe Test API Secret Key, stored in the repository's Settings > Secrets
       CONVERTKIT_API_KEY: ${{ secrets.CONVERTKIT_API_KEY }} # ConvertKit API Key, stored in the repository's Settings > Secrets
@@ -142,9 +142,10 @@ jobs:
       # We install WP-CLI, as it provides useful commands to setup and install WordPress through the command line.
       - name: Install WP-CLI
         run: |
-          curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          curl -L -o wp-cli.phar https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar
           chmod +x wp-cli.phar
           sudo mv wp-cli.phar /usr/local/bin/wp-cli
+          wp-cli --version
 
       - name: Setup wp-config.php
         working-directory: ${{ env.ROOT_DIR }}
