@@ -105,6 +105,11 @@ class CKWC_Admin_Bulk_Edit {
 		// Get Post Type object.
 		$post_type = get_post_type_object( sanitize_text_field( wp_unslash( $_REQUEST['post_type'] ) ) );
 
+		// Bail if the Post Type isn't a Product or Coupon.
+		if ( ! $post_type || ! in_array( $post_type->name, array( 'product', 'shop_coupon' ), true ) ) {
+			return;
+		}
+
 		// Bail if the logged in user cannot edit Pages/Posts.
 		if ( ! current_user_can( $post_type->cap->edit_posts ) ) {
 			wp_die(
@@ -121,6 +126,11 @@ class CKWC_Admin_Bulk_Edit {
 
 		// Iterate through each Post, updating its settings.
 		foreach ( $post_ids as $post_id ) {
+			// Skip Posts that aren't of the Post Type, or that the user cannot edit.
+			if ( get_post_type( $post_id ) !== $post_type->name || ! current_user_can( 'edit_post', $post_id ) ) {
+				continue;
+			}
+
 			update_post_meta( $post_id, 'ckwc_subscription', sanitize_text_field( wp_unslash( $_REQUEST['ckwc_subscription'] ) ) );
 		}
 
