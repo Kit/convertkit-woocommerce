@@ -10,6 +10,22 @@ namespace Tests\Support\Helper;
 class Plugin extends \Codeception\Module
 {
 	/**
+	 * Installs the mu-plugin to disable the `_load_textdomain_just_in_time` notice
+	 * before each test runs.
+	 *
+	 * @since   2.2.6
+	 *
+	 * @param   \Codeception\TestInterface $test   Test.
+	 */
+	public function _before(\Codeception\TestInterface $test) // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
+	{
+		$this->getModule('lucatume\WPBrowser\Module\WPFilesystem')->haveMuPlugin(
+			'disable-doing-it-wrong-notices.php',
+			(string) file_get_contents(__DIR__ . '/../mu-plugins/disable-doing-it-wrong-notices.php') // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		);
+	}
+
+	/**
 	 * Helper method to activate the ConvertKit Plugin, checking
 	 * it activated and no errors were output.
 	 *
@@ -60,9 +76,6 @@ class Plugin extends \Codeception\Module
 	 */
 	public function activateWooCommerceAndConvertKitPlugins($I)
 	{
-		// Activate Disable _load_textdomain notice.
-		$I->activateThirdPartyPlugin($I, 'disable-_load_textdomain_just_in_time-doing_it_wrong-notice');
-
 		// Activate WooCommerce Plugin.
 		$I->activateThirdPartyPlugin($I, 'woocommerce');
 
@@ -94,8 +107,6 @@ class Plugin extends \Codeception\Module
 		// Deactivate WooCommerce Stripe Gateway before WooCommerce, to prevent WooCommerce throwing a fatal error.
 		$I->deactivateThirdPartyPlugin($I, 'woocommerce-gateway-stripe');
 		$I->deactivateThirdPartyPlugin($I, 'woocommerce');
-
-		$I->deactivateThirdPartyPlugin($I, 'disable-_load_textdomain_just_in_time-doing_it_wrong-notice');
 	}
 
 	/**
