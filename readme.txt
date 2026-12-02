@@ -5,7 +5,7 @@ Tags: email, marketing, embed form, convertkit, capture
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.1
-Stable tag: 2.2.5
+Stable tag: 2.2.6
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -48,6 +48,11 @@ Please report security bugs found in the source code of the plugin through the [
 2. Checkout page with added checkbox
 
 == Changelog ==
+
+### 2.2.6 2026-12-02
+* Updated: Settings: Use selectWoo for the Subscription and Abandoned Cart: Tag dropdowns
+* Fix: Refresh Resources: Require permission to edit Products or Coupons
+* Fix: Bulk Edit and Products: Only save the Kit setting on Products and Coupons the user can edit
 
 ### 2.2.5 2026-11-18
 * Updated: Use WooCommerce's selectWoo for dropdowns, instead of loading Select2 from a CDN

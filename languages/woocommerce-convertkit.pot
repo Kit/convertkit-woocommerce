@@ -2,42 +2,43 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Kit (formerly ConvertKit) for WooCommerce 2.2.5\n"
+"Project-Id-Version: Kit (formerly ConvertKit) for WooCommerce 2.2.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/convertkit-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-18T00:59:21+00:00\n"
+"POT-Creation-Date: 2026-12-02T02:37:45+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woocommerce-convertkit\n"
 
 #. Plugin Name of the plugin
-#: woocommerce-convertkit.php
+#: woocommerce-convertkit.php:9
 msgid "Kit (formerly ConvertKit) for WooCommerce"
 msgstr ""
 
 #. Plugin URI of the plugin
 #. Author URI of the plugin
-#: woocommerce-convertkit.php
+#: woocommerce-convertkit.php:10
+#: woocommerce-convertkit.php:14
 msgid "https://www.kit.com"
 msgstr ""
 
 #. Description of the plugin
-#: woocommerce-convertkit.php
+#: woocommerce-convertkit.php:11
 msgid "Integrates WooCommerce with Kit, allowing customers to be automatically sent to your Kit account."
 msgstr ""
 
 #. Author of the plugin
-#: woocommerce-convertkit.php
+#: woocommerce-convertkit.php:13
 #: includes/class-ckwc-integration.php:82
 msgid "Kit"
 msgstr ""
 
 #. translators: Post Type name
-#: admin/class-ckwc-admin-bulk-edit.php:113
+#: admin/class-ckwc-admin-bulk-edit.php:118
 #, php-format
 msgid "Sorry, you are not allowed to edit %s."
 msgstr ""
@@ -573,13 +574,13 @@ msgid "Do you want to send past WooCommerce Orders to Kit?"
 msgstr ""
 
 #. translators: Number of WooCommerce Orders
-#: includes/class-ckwc-integration.php:1174
+#: includes/class-ckwc-integration.php:1177
 #, php-format
 msgid "%s not been sent to Kit based on the Purchase Data Event setting above. This is either because sending purchase data is/was disabled, and/or orders were created prior to installing this integration.<br />Use the sync button to send data for these orders to Kit."
 msgstr ""
 
 #. translators: number of Orders not sent to ConvertKit
-#: includes/class-ckwc-integration.php:1177
+#: includes/class-ckwc-integration.php:1180
 #, php-format
 msgid "%s WooCommerce order has"
 msgid_plural "%s WooCommerce orders have"
