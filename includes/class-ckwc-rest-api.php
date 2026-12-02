@@ -54,10 +54,10 @@ class CKWC_REST_API {
 
 				},
 
-				// Only refresh resources for users who can edit posts.
+				// Only refresh resources for users who can edit Products or Coupons.
 				'permission_callback' => function () {
 
-					return current_user_can( 'edit_posts' );
+					return current_user_can( 'edit_products' ) || current_user_can( 'edit_shop_coupons' );
 
 				},
 			)

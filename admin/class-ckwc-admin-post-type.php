@@ -186,6 +186,11 @@ class CKWC_Admin_Post_Type {
 			return;
 		}
 
+		// Bail if the user cannot edit this Post.
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
 		// Bail if no Form / Tag option exists in POST data.
 		if ( ! isset( $_POST[ $this->meta_key ] ) ) {
 			return;
