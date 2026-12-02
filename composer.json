@@ -13,16 +13,17 @@
         "szepeviktor/phpstan-wordpress": "^1.0 || ^2.0",
         "lucatume/wp-browser": "^3.0 || ^4.0",
         "wp-cli/wp-cli": "^2.12",
-        "php-stubs/woocommerce-stubs": "^10.9"
+        "php-stubs/woocommerce-stubs": "^10.9",
+        "wp-cli/i18n-command": "^2.7"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "scripts": {
         "create-release-assets": [
-            "php -n $(which wp) i18n make-pot . languages/woocommerce-convertkit.pot",
+            "php -n vendor/wp-cli/wp-cli/php/boot-fs.php i18n make-pot . languages/woocommerce-convertkit.pot",
             "@php .scripts/create-actions-filters-docs.php"
         ],
-        "create-pot": "php -n $(which wp) i18n make-pot . languages/woocommerce-convertkit.pot",
+        "create-pot": "php -n vendor/wp-cli/wp-cli/php/boot-fs.php i18n make-pot . languages/woocommerce-convertkit.pot",
         "create-dev-docs": "@php .scripts/create-actions-filters-docs.php",
         "phpcs": "vendor/bin/phpcs ./ -s -v",
         "phpcbf": "vendor/bin/phpcbf ./ -s -v",

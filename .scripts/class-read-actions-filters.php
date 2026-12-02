@@ -129,11 +129,11 @@ class Read_Actions_Filters {
 	 * @param   string $contents                       File Contents.
 	 * @param   string $file_only                      Filename (excluding full path).
 	 * @param   string $prefix_required                Optional prefix string required on filters and actions for inclusion in resultset (false = don't filter any found filters/actions).
-	 * @param   mixed  $prefix_required_replacement    Optional prefix string replacement, to use if $prefix_required is found (e.g. $this->base->plugin->name --> convertkit_).
+	 * @param   mixed  $prefix_required_replacement    Prefix string replacement, to use if $prefix_required is found (e.g. $this->base->plugin->name --> convertkit_).
 	 * @param   bool   $by_file                        Deliminate array results by file.
 	 * @return  array       Matches
 	 */
-	private function find_matches( $function_to_search, $results, $contents, $file_only, $prefix_required, $prefix_required_replacement = false, $by_file ) {
+	private function find_matches( $function_to_search, $results, $contents, $file_only, $prefix_required, $prefix_required_replacement, $by_file ) {
 
 		// Split the content into separate lines in an array.
 		$file_lines = explode( "\n", $contents );

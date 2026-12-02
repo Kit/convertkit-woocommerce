@@ -93,7 +93,7 @@ class CKWC_CLI_Sync_Past_Orders {
 			// Output a success message.
 			WP_CLI::success(
 				sprintf(
-					/* translators: %1$s: WooCommerce Order ID, %2$s: ConvertKit API Purchase ID */
+					/* translators: %1$s: WooCommerce Order ID, %2$s: Kit API Purchase ID */
 					__( 'WooCommerce Order ID #%1$s added to Kit Purchase Data successfully. Kit Purchase ID: #%2$s', 'woocommerce-convertkit' ),
 					$id,
 					$result['purchase']['id']
