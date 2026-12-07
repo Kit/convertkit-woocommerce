@@ -40,15 +40,15 @@ class AbandonedCartTest extends WPTestCase
 		activate_plugins('woocommerce/woocommerce.php');
 		activate_plugins('convertkit-woocommerce/woocommerce-convertkit.php');
 
-		// Enable integration and Abandoned Cart, tagging carts abandoned immediately.
+		// Enable integration and Abandoned Cart, connected via the Kit App Store, sending events for carts abandoned immediately.
 		WP_CKWC_Integration()->update_option( 'enabled', 'yes' );
 		WP_CKWC_Integration()->update_option( 'access_token', $_ENV['CONVERTKIT_OAUTH_ACCESS_TOKEN'] );
 		WP_CKWC_Integration()->update_option( 'refresh_token', $_ENV['CONVERTKIT_OAUTH_REFRESH_TOKEN'] );
 		WP_CKWC_Integration()->update_option( 'abandoned_cart', 'yes' );
 		WP_CKWC_Integration()->update_option( 'abandoned_cart_threshold', '0' );
-		WP_CKWC_Integration()->update_option( 'abandoned_cart_subscription', 'tag:' . $_ENV['CONVERTKIT_API_TAG_ID'] );
+		WP_CKWC_Integration()->update_option( 'app_server_site_secret', 'test-site-secret' );
 
-		// Record Kit API requests instead of sending them.
+		// Record Kit API and Kit App Server requests instead of sending them.
 		add_filter( 'pre_http_request', array( $this, 'mockKitAPIRequests' ), 10, 3 );
 	}
 
@@ -73,7 +73,7 @@ class AbandonedCartTest extends WPTestCase
 		WP_CKWC_Integration()->update_option( 'refresh_token', '' );
 		WP_CKWC_Integration()->update_option( 'abandoned_cart', 'no' );
 		WP_CKWC_Integration()->update_option( 'abandoned_cart_threshold', '' );
-		WP_CKWC_Integration()->update_option( 'abandoned_cart_subscription', '' );
+		WP_CKWC_Integration()->update_option( 'app_server_site_secret', '' );
 
 		parent::tearDown();
 	}
@@ -121,8 +121,9 @@ class AbandonedCartTest extends WPTestCase
 			'with-cart@example.com',
 			[
 				'item' => [
-					'product_id' => $this->createProduct(),
-					'quantity'   => 1,
+					'product_id'    => $this->createProduct(),
+					'quantity'      => 1,
+					'line_subtotal' => 10,
 				],
 			]
 		);
@@ -136,7 +137,7 @@ class AbandonedCartTest extends WPTestCase
 	}
 
 	/**
-	 * Records Kit API requests, returning a successful response.
+	 * Records Kit API and Kit App Server requests, returning a successful response.
 	 *
 	 * @since   2.2.6
 	 *
@@ -147,11 +148,26 @@ class AbandonedCartTest extends WPTestCase
 	 */
 	public function mockKitAPIRequests( $response, $parsed_args, $url )
 	{
-		if ( strpos( $url, 'api.kit.com' ) === false ) {
+		$is_app_server_event = strpos( $url, '/api/automation-events' ) !== false;
+		if ( strpos( $url, 'api.kit.com' ) === false && ! $is_app_server_event ) {
 			return $response;
 		}
 
 		$this->requests[] = $url . ' ' . ( is_string( $parsed_args['body'] ) ? $parsed_args['body'] : '' );
+
+		// Return the Kit App Server's response for a stored event.
+		if ( $is_app_server_event ) {
+			return [
+				'headers'  => [],
+				'body'     => wp_json_encode( [ 'id' => 1 ] ),
+				'response' => [
+					'code'    => 201,
+					'message' => 'Created',
+				],
+				'cookies'  => [],
+				'filename' => null,
+			];
+		}
 
 		return [
 			'headers'  => [],

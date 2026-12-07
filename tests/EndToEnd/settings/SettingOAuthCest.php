@@ -294,8 +294,10 @@ class SettingOAuthCest
 		// Load Settings screen.
 		$I->loadConvertKitSettingsScreen($I);
 
-		// Get the OAuth return URL, which includes a valid nonce.
-		$state = $I->apiDecodeStateFromOAuthURL($I->grabAttributeFrom('a[href*="oauth/authorize"]', 'href'));
+		// Get the OAuth return URL, which includes a valid nonce, from the Connect link to the Kit App Server.
+		$connectURL = $I->grabAttributeFrom('a.button-primary[href*="/connect/start"]', 'href');
+		parse_str( (string) parse_url($connectURL, PHP_URL_QUERY), $args); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+		$state = $I->apiDecodeStateFromOAuthURL($args['authorize_url']);
 
 		// Return to the settings screen with an authorization code, as Kit would.
 		$I->amOnUrl($state['return_to'] . '&code=fakeAuthorizationCode');

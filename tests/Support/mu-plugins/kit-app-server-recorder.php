@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Kit App Server Recorder
- * Description: Records automation event requests to the Kit App Store app server in an option, returning a successful response, for end to end tests to assert against.
+ * Description: Records automation event requests to the Kit App Store app server in an option, returning a successful response, for end to end tests to assert against. Heartbeat requests return a successful response.
  *
  * @package CKWC
  * @author ConvertKit
@@ -11,6 +11,21 @@
 add_filter(
 	'pre_http_request',
 	function ( $response, $parsed_args, $url ) {
+
+		// Return a successful heartbeat, so the live app server, which doesn't know this test site, doesn't
+		// respond with a 401 that would remove the site secret.
+		if ( strpos( $url, '/api/sites/heartbeat' ) !== false ) {
+			return array(
+				'headers'  => array(),
+				'body'     => wp_json_encode( array() ),
+				'response' => array(
+					'code'    => 200,
+					'message' => 'OK',
+				),
+				'cookies'  => array(),
+				'filename' => null,
+			);
+		}
 
 		// Bail if this isn't an automation event request to the app server.
 		if ( strpos( $url, '/api/automation-events' ) === false ) {
