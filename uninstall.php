@@ -34,7 +34,7 @@ if ( ! $settings ) {
 }
 
 // Must match CKWC_OAUTH_CLIENT_ID and CKWC_APP_SERVER_URL in woocommerce-convertkit.php.
-$ckwc_client_id      = 'NXMHMATeDPobWYsPZkoWODM6vPb1eB15IeUqt_Jyjjc';
+$ckwc_client_id      = 'L0kyADsB3WP5zO5MvUpXQU64gIntQg9BBAIme17r_7A';
 $ckwc_app_server_url = 'https://wordpress-app.kit.com';
 
 // Unregister this site from the Kit App Store app server.

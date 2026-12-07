@@ -4,7 +4,7 @@
     "type": "project",
     "license": "GPLv3",
     "require": {
-       "convertkit/convertkit-wordpress-libraries": "dev-kit-wp-app-server"
+       "convertkit/convertkit-wordpress-libraries": "dev-main"
     },
     "require-dev": {
         "php-webdriver/webdriver": "^1.0",
