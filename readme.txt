@@ -3,9 +3,9 @@ Contributors: nathanbarry, growdev, travisnorthcutt, convertkit
 Donate link: https://kit.com
 Tags: email, marketing, embed form, convertkit, capture
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.1
-Stable tag: 2.2.6
+Stable tag: 2.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -27,8 +27,8 @@ Full plugin documentation is located [here](https://help.kit.com/en/articles/250
 == Configuration ==
 
 1. Configure the plugin by navigating to WooCommerce > Settings > in the WordPress Administration Menu, then click the Integration tab > Kit
-2. Enable the integration
-3. Enter your [API Key](https://app.kit.com/account_settings/advanced_settings) and API Secret, clicking Save changes
+2. Click Connect, and connect your Kit account. This installs the Kit for WooCommerce app in your Kit account
+3. Enable the integration
 4. Choose the Subscription Form, Tag or Sequence to subscribe Customers to when they complete the WooCommerce Checkout
 5. Configure other settings as necessary, depending on your requirements
 6. (Optional) Configure which Sequence, Form or Tag to subscribe a Customer to when editing individual WooCommerce Products
@@ -48,6 +48,13 @@ Please report security bugs found in the source code of the plugin through the [
 2. Checkout page with added checkbox
 
 == Changelog ==
+
+### 2.3.0 2026-12-10
+* Added: Kit App Store: Connect to Kit through the Kit for WooCommerce app in the Kit App Store
+* Added: Abandoned Cart: Send abandoned checkout and product purchased events to Kit, for use in Visual Automations, replacing the Abandoned Cart: Tag setting
+* Fix: Abandoned Cart: Only store and send the email address when the cart has items
+* Updated: WordPress Libraries to 2.9.0
+* Updated: Tested with WordPress 7.2
 
 ### 2.2.6 2026-12-02
 * Updated: Settings: Use selectWoo for the Subscription and Abandoned Cart: Tag dropdowns
@@ -394,3 +401,5 @@ Please report security bugs found in the source code of the plugin through the [
 
 == Upgrade notice ==
 
+= 2.3.0 =
+After updating, reconnect your Kit account to install the Kit app and send abandoned cart emails.
