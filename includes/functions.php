@@ -266,10 +266,11 @@ function ckwc_maybe_update_credentials( $result, $client_id ) {
  *
  * @since   2.0.3
  *
- * @param   WP_Error $result      Error result.
- * @param   string   $client_id   OAuth Client ID used for the Access and Refresh Tokens.
+ * @param   WP_Error $result                  Error result.
+ * @param   string   $client_id               OAuth Client ID used for the Access and Refresh Tokens.
+ * @param   string   $invalid_access_token    Access Token that resulted in the error.
  */
-function ckwc_maybe_delete_credentials( $result, $client_id ) {
+function ckwc_maybe_delete_credentials( $result, $client_id, $invalid_access_token = '' ) {
 
 	// Don't save these credentials if they're not for this Client ID.
 	// They're for another Kit Plugin that uses OAuth.
@@ -285,6 +286,16 @@ function ckwc_maybe_delete_credentials( $result, $client_id ) {
 	// If the error isn't a 401, don't delete credentials.
 	// This could be e.g. a temporary network error, rate limit or similar.
 	if ( $result->get_error_data( 'convertkit_api_error' ) !== 401 ) {
+		return;
+	}
+
+	// Bypass the options cache and reload the settings, as another request may have refreshed the tokens.
+	wp_cache_delete( 'alloptions', 'options' );
+	wp_cache_delete( WP_CKWC_Integration()->get_option_key(), 'options' );
+	WP_CKWC_Integration()->init_settings();
+
+	// Don't delete credentials if the stored access token isn't the one that failed, as another request refreshed it.
+	if ( ! empty( $invalid_access_token ) && WP_CKWC_Integration()->get_access_token() !== $invalid_access_token ) {
 		return;
 	}
 
@@ -450,4 +461,4 @@ add_action( 'convertkit_api_revoke_tokens', 'ckwc_delete_credentials', 10, 1 );
 
 // Delete credentials if the API class uses a invalid access token.
 // This prevents the Plugin making repetitive API requests that will 401.
-add_action( 'convertkit_api_access_token_invalid', 'ckwc_maybe_delete_credentials', 10, 2 );
+add_action( 'convertkit_api_access_token_invalid', 'ckwc_maybe_delete_credentials', 10, 3 );
