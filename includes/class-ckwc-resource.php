@@ -15,6 +15,15 @@
 class CKWC_Resource extends ConvertKit_Resource_V4 {
 
 	/**
+	 * Holds the access token the API was initialized with.
+	 *
+	 * @since   2.3.1
+	 *
+	 * @var     string
+	 */
+	private $access_token = '';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since   1.4.7
@@ -23,10 +32,11 @@ class CKWC_Resource extends ConvertKit_Resource_V4 {
 
 		// Initialize the API if the integration is connected to ConvertKit and has been enabled in the Plugin Settings.
 		if ( WP_CKWC_Integration()->is_enabled() ) {
-			$this->api = new CKWC_API(
+			$this->access_token = WP_CKWC_Integration()->get_option( 'access_token' );
+			$this->api          = new CKWC_API(
 				CKWC_OAUTH_CLIENT_ID,
 				CKWC_OAUTH_CLIENT_REDIRECT_URI,
-				WP_CKWC_Integration()->get_option( 'access_token' ),
+				$this->access_token,
 				WP_CKWC_Integration()->get_option( 'refresh_token' ),
 				WP_CKWC_Integration()->get_option_bool( 'debug' )
 			);
@@ -50,16 +60,14 @@ class CKWC_Resource extends ConvertKit_Resource_V4 {
 	 */
 	public function refresh() {
 
-		// Store the access token used, so credentials are only deleted if it's still the stored token.
-		$access_token = WP_CKWC_Integration()->get_access_token();
-
 		// Call parent refresh method.
 		$result = parent::refresh();
 
 		// If an error occured, maybe delete credentials from the Plugin's settings
 		// if the error is a 401 unauthorized.
 		if ( is_wp_error( $result ) ) {
-			ckwc_maybe_delete_credentials( $result, CKWC_OAUTH_CLIENT_ID, $access_token );
+			// Pass the access token the API used, so credentials are only deleted if it's still the stored token.
+			ckwc_maybe_delete_credentials( $result, CKWC_OAUTH_CLIENT_ID, $this->access_token );
 		}
 
 		return $result;

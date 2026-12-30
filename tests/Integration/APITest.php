@@ -218,6 +218,69 @@ class APITest extends \Codeception\TestCase\WPTestCase
 	}
 
 	/**
+	 * Test that credentials aren't deleted when a resource refresh fails with a 401 using the access
+	 * token the resource was initialized with, and another request refreshed the tokens in between.
+	 *
+	 * @since   2.3.1
+	 */
+	public function testCredentialsNotDeletedWhenResourceRefreshUsesPreviousAccessToken()
+	{
+		// Initialize the resource with the previous tokens.
+		WP_CKWC_Integration()->update_option( 'enabled', 'yes' );
+		$this->saveTokens( 'oldAccessToken' );
+		$resource = new \CKWC_Resource_Tags();
+
+		// Save the new tokens, as another request would, so they're read if the resource reads the settings again.
+		WP_CKWC_Integration()->update_option( 'access_token', 'newAccessToken' );
+
+		// Refresh the resource, which fails with a 401 using the previous access token.
+		add_filter( 'pre_http_request', array( $this, 'mockAccessTokenInvalidResponse' ), 10, 3 );
+		$result = $resource->refresh();
+		remove_filter( 'pre_http_request', array( $this, 'mockAccessTokenInvalidResponse' ) );
+		WP_CKWC_Integration()->update_option( 'enabled', 'no' );
+		$this->assertInstanceOf( 'WP_Error', $result );
+
+		// Confirm the new tokens remain.
+		$this->assertEquals( 'newAccessToken', WP_CKWC_Integration()->get_access_token() );
+		$this->assertEquals( 'newRefreshToken', WP_CKWC_Integration()->get_refresh_token() );
+	}
+
+	/**
+	 * Mocks an API response as if the access token used is invalid.
+	 *
+	 * @since   2.3.1
+	 *
+	 * @param   mixed  $response       HTTP Response.
+	 * @param   array  $parsed_args    Request arguments.
+	 * @param   string $url            Request URL.
+	 * @return  mixed
+	 */
+	public function mockAccessTokenInvalidResponse( $response, $parsed_args, $url )
+	{
+		// Only mock requests made to the Kit API.
+		if ( strpos( $url, 'https://api.kit.com/v4/' ) === false ) {
+			return $response;
+		}
+
+		return array(
+			'headers'       => array(),
+			'body'          => wp_json_encode(
+				array(
+					'errors' => array(
+						'The access token is invalid',
+					),
+				)
+			),
+			'response'      => array(
+				'code'    => 401,
+				'message' => 'The access token is invalid',
+			),
+			'cookies'       => array(),
+			'http_response' => null,
+		);
+	}
+
+	/**
 	 * Saves the given access token, with a refresh token and expiry, in the Plugin's settings.
 	 *
 	 * @since   2.3.1
