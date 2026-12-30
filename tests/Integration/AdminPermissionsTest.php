@@ -133,6 +133,31 @@ class AdminPermissionsTest extends WPTestCase
 	}
 
 	/**
+	 * Test that a configuration file isn't imported by a user who can't manage WooCommerce settings,
+	 * even with a valid nonce.
+	 *
+	 * @since   2.3.1
+	 */
+	public function testImportConfigurationRequiresCapability()
+	{
+		$this->importConfiguration( $this->vendor_id );
+
+		$this->assertEquals( $_ENV['CONVERTKIT_OAUTH_ACCESS_TOKEN'], get_option( WP_CKWC_Integration()->get_option_key() )['access_token'] );
+	}
+
+	/**
+	 * Test that a configuration file is imported by a user who can manage WooCommerce settings.
+	 *
+	 * @since   2.3.1
+	 */
+	public function testImportConfiguration()
+	{
+		$this->importConfiguration( $this->shop_manager_id );
+
+		$this->assertEquals( 'imported', get_option( WP_CKWC_Integration()->get_option_key() )['access_token'] );
+	}
+
+	/**
 	 * Test that bulk editing only saves the setting on Products the user can edit.
 	 *
 	 * @since   2.2.6
@@ -201,6 +226,41 @@ class AdminPermissionsTest extends WPTestCase
 
 		$this->assertEquals( 'tag:123', get_post_meta( $this->vendor_product_id, 'ckwc_subscription', true ) );
 		$this->assertEmpty( get_post_meta( $this->other_product_id, 'ckwc_subscription', true ) );
+	}
+
+	/**
+	 * Imports a configuration file setting the access token to `imported`, as the given user
+	 * with a valid nonce.
+	 *
+	 * @since   2.3.1
+	 *
+	 * @param   int $user_id    User ID.
+	 */
+	private function importConfiguration( $user_id )
+	{
+		// WooCommerce only loads its settings class in the WordPress Administration.
+		if ( ! class_exists( 'WC_Admin_Settings' ) ) {
+			require_once WC_ABSPATH . 'includes/admin/class-wc-admin-settings.php';
+		}
+
+		// Write a configuration file, as uploaded.
+		$file = wp_tempnam( 'ckwc-import' );
+		file_put_contents( $file, wp_json_encode( [ 'settings' => [ 'access_token' => 'imported' ] ] ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+
+		// Submit the file as the user, with a valid nonce.
+		wp_set_current_user( $user_id );
+		$_REQUEST['_wpnonce']              = wp_create_nonce( 'woocommerce-settings' );
+		$_FILES['woocommerce_ckwc_import'] = [
+			'tmp_name' => $file,
+			'error'    => 0,
+		];
+
+		$method = new \ReflectionMethod( WP_CKWC_Integration(), 'maybe_import_configuration' );
+		$method->setAccessible( true );
+		$method->invoke( WP_CKWC_Integration() );
+
+		unset( $_FILES['woocommerce_ckwc_import'] );
+		wp_delete_file( $file );
 	}
 
 	/**

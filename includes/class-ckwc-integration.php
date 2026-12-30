@@ -448,6 +448,11 @@ class CKWC_Integration extends WC_Integration {
 		// Check nonce.
 		check_admin_referer( 'woocommerce-settings' );
 
+		// Bail if the user isn't permitted to manage WooCommerce settings.
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+
 		// Bail if the file upload failed.
 		if ( isset( $_FILES['woocommerce_ckwc_import']['error'] ) && $_FILES['woocommerce_ckwc_import']['error'] !== 0 ) {
 			return;
